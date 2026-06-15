@@ -1,98 +1,290 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Bell, Plus, Search } from 'lucide-react-native';
+import { Colors, Spacing, Radius, FontSize, FontFamily, Shadow } from '@/constants/theme';
+import ZelligePattern from '@/components/ui/ZelligePattern';
+import ProgressRing from '@/components/ui/ProgressRing';
+import StatCard from '@/components/ui/StatCard';
+import FilterChip from '@/components/ui/FilterChip';
+import BookCard from '@/components/ui/BookCard';
+import { Book } from '@/types';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const FILTERS = ['Tous', 'À lire', 'En cours', 'Terminé', 'ع', 'FR', 'ⵣ'];
 
-export default function HomeScreen() {
+const SAMPLE_BOOKS: Book[] = [
+  {
+    id: '1',
+    title: 'Le Pain Nu',
+    author: 'Mohamed Choukri',
+    language: 'ar',
+    totalPages: 250,
+    currentPage: 142,
+    status: 'reading',
+    rating: 4,
+    createdAt: Date.now(),
+  },
+  {
+    id: '2',
+    title: "L'Étranger",
+    author: 'Albert Camus',
+    language: 'fr',
+    totalPages: 184,
+    currentPage: 184,
+    status: 'done',
+    rating: 5,
+    createdAt: Date.now(),
+  },
+  {
+    id: '3',
+    title: 'Mille ans, un jour',
+    author: 'Tahar Ben Jelloun',
+    language: 'fr',
+    totalPages: 320,
+    currentPage: 0,
+    status: 'to_read',
+    rating: 0,
+    createdAt: Date.now(),
+  },
+];
+
+export default function LibraryScreen() {
+  const router = useRouter();
+  const [activeFilter, setActiveFilter] = useState('Tous');
+  const [search, setSearch] = useState('');
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        {/* Header */}
+        <View style={styles.header}>
+          <ZelligePattern cols={7} rows={3} />
+          <View style={styles.headerRow}>
+            <View>
+              <Text style={styles.greeting}>
+                {'السلام عليكم، '}
+                <Text style={styles.greetingName}>Mohamed</Text>
+              </Text>
+              <Text style={styles.subGreeting}>Prêt pour votre lecture quotidienne ?</Text>
+            </View>
+            <TouchableOpacity style={styles.bellBtn} activeOpacity={0.8}>
+              <Bell color={Colors.inkSoft} size={22} strokeWidth={1.75} />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.content}>
+
+          {/* Goal Card */}
+          <View style={styles.goalCard}>
+            <ProgressRing
+              current={7}
+              total={24}
+              size={96}
+              subLabel="/ 24"
+            />
+            <View style={styles.goalText}>
+              <Text style={styles.goalTitle}>Objectif 2026</Text>
+              <Text style={styles.goalSub}>
+                Continuez ainsi ! Plus que 17 livres pour atteindre votre but.
+              </Text>
+            </View>
+          </View>
+
+          {/* Stat Row */}
+          <View style={styles.statRow}>
+            <StatCard value="12" label="Total" />
+            <StatCard value="4.2k" label="Pages lues" />
+            <StatCard value="3" label="Ce mois" />
+          </View>
+
+          {/* Search */}
+          <View style={styles.searchBox}>
+            <Search color={Colors.outline} size={18} strokeWidth={1.75} />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Rechercher un livre..."
+              placeholderTextColor={Colors.outline}
+              value={search}
+              onChangeText={setSearch}
+            />
+          </View>
+
+          {/* Filters */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filters}
+          >
+            {FILTERS.map(f => (
+              <FilterChip
+                key={f}
+                label={f}
+                active={activeFilter === f}
+                onPress={() => setActiveFilter(f)}
+              />
+            ))}
+          </ScrollView>
+
+          {/* Book List */}
+          <View style={styles.bookList}>
+            {SAMPLE_BOOKS.map(book => (
+              <BookCard
+                key={book.id}
+                book={book}
+                onPress={() => router.push(`/book/${book.id}`)}
+              />
+            ))}
+          </View>
+
+        </View>
+      </ScrollView>
+
+      {/* FAB */}
+      <TouchableOpacity style={styles.fab} activeOpacity={0.85}>
+        <Plus color={Colors.onPrimary} size={28} strokeWidth={2} />
+      </TouchableOpacity>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  safe: {
+    flex: 1,
+    backgroundColor: Colors.sand,
+  },
+  scroll: {
+    flex: 1,
+  },
+
+  // Header
+  header: {
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.xl,
+    overflow: 'hidden',
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  greeting: {
+    fontFamily: FontFamily.heading,
+    fontSize: FontSize.headlineLg,
+    color: Colors.onSurface,
+    fontWeight: '700',
+  },
+  greetingName: {
+    fontFamily: FontFamily.heading,
+    fontWeight: '400',
+  },
+  subGreeting: {
+    fontFamily: FontFamily.body,
+    fontSize: FontSize.labelMd,
+    color: Colors.onSurfaceVariant,
+    marginTop: 2,
+  },
+  bellBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.surfaceContainerLow,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // Content
+  content: {
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: 120,
+    gap: Spacing.xl,
+  },
+
+  // Goal Card
+  goalCard: {
+    backgroundColor: Colors.clay,
+    borderRadius: Radius.card,
+    padding: Spacing.base,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    ...Shadow.card,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  goalText: {
+    flex: 1,
+    marginLeft: Spacing.base,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
+  goalTitle: {
+    fontFamily: FontFamily.heading,
+    fontSize: FontSize.headlineMd,
+    fontWeight: '500',
+    color: Colors.onSurface,
+  },
+  goalSub: {
+    fontFamily: FontFamily.body,
+    fontSize: FontSize.bodyMd,
+    color: Colors.onSurfaceVariant,
+    marginTop: Spacing.xs,
+    lineHeight: 20,
+  },
+
+  statRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+
+  // Search
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    backgroundColor: Colors.sand,
+    borderWidth: 1,
+    borderColor: Colors.zelligeLine,
+    borderRadius: Radius.sm,
+    paddingHorizontal: Spacing.base,
+    paddingVertical: Spacing.md,
+  },
+  searchInput: {
+    flex: 1,
+    fontFamily: FontFamily.body,
+    fontSize: FontSize.bodyMd,
+    color: Colors.onSurface,
+    padding: 0,
+  },
+
+  filters: {
+    gap: Spacing.sm,
+    paddingRight: Spacing.base,
+  },
+
+  bookList: {
+    gap: Spacing.md,
+  },
+
+  // FAB
+  fab: {
     position: 'absolute',
+    bottom: 80,
+    right: Spacing.lg,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: Colors.terracotta,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: Colors.terracotta,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 6,
   },
 });

@@ -1,33 +1,48 @@
 import { Tabs } from 'expo-router';
-import React from 'react';
-
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { BookOpen, User } from 'lucide-react-native';
 import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+        tabBarActiveTintColor: Colors.majorelle,
+        tabBarInactiveTintColor: Colors.inkSoft,
+        tabBarStyle: {
+          backgroundColor: Colors.surface,
+          borderTopColor: Colors.zelligeLine,
+          borderTopWidth: 1,
+          height: 60,
+          paddingBottom: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '600',
+          letterSpacing: 0.3,
+        },
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: 'Bibliothèque',
+          tabBarIcon: ({ color, size }) => (
+            <BookOpen color={color} size={size} strokeWidth={1.75} />
+          ),
         }}
       />
       <Tabs.Screen
         name="explore"
+        options={{ href: null }}
+      />
+      <Tabs.Screen
+        name="profile"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: 'Profil',
+          tabBarIcon: ({ color, size }) => (
+            <User color={color} size={size} strokeWidth={1.75} />
+          ),
         }}
       />
     </Tabs>
